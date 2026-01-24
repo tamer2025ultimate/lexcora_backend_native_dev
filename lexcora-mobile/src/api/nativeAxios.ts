@@ -1,0 +1,96 @@
+import axios, { AxiosError, AxiosInstance } from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+// Uniform API envelope used across backend endpoints
+export type ApiResponse<T = unknown> = {
+  success: boolean;
+  message?: string;
+  data?: T;
+  meta?: unknown;
+  errorCode?: string;
+  errors?: unknown;
+};
+
+const baseURL =
+  process.env.EXPO_PUBLIC_API_BASE_URL ||
+  process.env.REACT_NATIVE_API_BASE_URL ||
+  'http://10.0.2.2:8080/api';
+
+const api: AxiosInstance = axios.create({
+  baseURL,
+  timeout: 60000,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  // withCredentials intentionally omitted for React Native
+});
+
+export const bootstrapAuth = async () => {
+  try {
+    const token = await AsyncStorage.getItem('authToken');
+    if (token) {
+      api.defaults.headers.Authorization = `Bearer ${token}`;
+    } else {
+      delete api.defaults.headers.Authorization;
+    }
+  } catch {
+    // Swallow storage errors; network calls will proceed unauthenticated
+  }
+};
+
+api.interceptors.request.use(async (config) => {
+  try {
+    // Respect per-request overrides while keeping defaults in sync
+    const hasAuthHeader =
+      typeof config.headers?.Authorization === 'string' &&
+      config.headers.Authorization.length > 0;
+
+    if (!hasAuthHeader) {
+      const token = await AsyncStorage.getItem('authToken');
+      if (token) {
+        config.headers = {
+          ...(config.headers || {}),
+          Authorization: `Bearer ${token}`,
+        };
+      }
+    }
+  } catch {
+    // Ignore header hydration issues to avoid blocking the request
+  }
+  return config;
+});
+
+const normalizeError = (error: AxiosError<ApiResponse>): ApiResponse<null> => {
+  const message =
+    (error.response?.data as ApiResponse)?.message ||
+    error.message ||
+    'Request failed';
+
+  const errorCode =
+    (error.response?.data as ApiResponse)?.errorCode ||
+    (error.response?.status === 401 ? 'UNAUTHORIZED' : 'BAD_REQUEST');
+
+  return {
+    success: false,
+    message,
+    errorCode,
+    errors: (error.response?.data as ApiResponse)?.errors,
+  };
+};
+
+api.interceptors.response.use(
+  (response) => response,
+  async (error: AxiosError<ApiResponse>) => {
+    if (error.response?.status === 401) {
+      try {
+        await AsyncStorage.removeItem('authToken');
+      } catch {
+        // ignore cleanup failures
+      }
+      delete api.defaults.headers.Authorization;
+    }
+    return Promise.reject(normalizeError(error));
+  }
+);
+
+export default api;
