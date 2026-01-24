@@ -4,7 +4,6 @@
     "slug": "lexcora-mobile",
     "version": "1.0.0",
     "scheme": "lexcora",
-    "entryPoint": "./node_modules/expo-router/entry",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "assetBundlePatterns": ["**/*"],

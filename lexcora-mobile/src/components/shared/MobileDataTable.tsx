@@ -1,6 +1,6 @@
 import React from 'react';
-import { View, FlatList, RefreshControl, ListRenderItem } from 'react-native';
-import { FlashList } from '@shopify/flash-list';
+import { View, FlatList, RefreshControl } from 'react-native';
+import { FlashList, FlashListProps, ListRenderItem } from '@shopify/flash-list';
 import { ActivityIndicator, Card, Divider, Text } from 'react-native-paper';
 import { ApiResponse } from '../../api/nativeAxios';
 
@@ -17,7 +17,7 @@ type MobileDataTableProps<ItemT> = {
   keyExtractor?: (item: ItemT, index: number) => string;
   isLoading?: boolean;
   onRefresh?: () => void;
-  ListEmptyComponent?: React.ReactNode;
+  ListEmptyComponent?: React.ReactElement | (() => React.ReactElement) | null;
   estimatedItemSize?: number;
 };
 
@@ -37,7 +37,23 @@ export function MobileDataTable<ItemT>({
   const data = response?.data || [];
   const meta = (response?.meta || {}) as PaginationMeta;
 
-  const listProps = {
+  const resolvedEmptyComponent = ListEmptyComponent
+    ? typeof ListEmptyComponent === 'function'
+      ? ListEmptyComponent
+      : () => <>{ListEmptyComponent}</>
+    : !isLoading
+      ? () => (
+          <Card mode="outlined" style={{ marginVertical: 8 }}>
+            <Card.Content>
+              <Text>No records found.</Text>
+            </Card.Content>
+          </Card>
+        )
+      : undefined;
+
+  const listProps: FlashListProps<ItemT> & {
+    estimatedItemSize?: number;
+  } = {
     data,
     renderItem,
     keyExtractor:
@@ -48,15 +64,8 @@ export function MobileDataTable<ItemT>({
     refreshControl: (
       <RefreshControl refreshing={!!isLoading} onRefresh={onRefresh} />
     ),
-    ListEmptyComponent:
-      ListEmptyComponent ||
-      (!isLoading && (
-        <Card mode="outlined" style={{ marginVertical: 8 }}>
-          <Card.Content>
-            <Text>No records found.</Text>
-          </Card.Content>
-        </Card>
-      )),
+    ListEmptyComponent: resolvedEmptyComponent,
+    estimatedItemSize,
   };
 
   const MetaHeader = () => (
@@ -96,7 +105,6 @@ export function MobileDataTable<ItemT>({
       ) : null}
       <FlashList
         {...listProps}
-        estimatedItemSize={estimatedItemSize}
         ListFooterComponent={
           meta.page && meta.total && meta.perPage ? (
             <Text

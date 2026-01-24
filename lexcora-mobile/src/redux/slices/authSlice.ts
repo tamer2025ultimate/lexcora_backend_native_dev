@@ -67,8 +67,8 @@ export const loginAsync = createAsyncThunk<
     }
 
     return {
-      user: response?.data?.user || response?.user || null,
-      permissions: response?.data?.permissions || response?.permissions || [],
+      user: response?.data?.user || null,
+      permissions: response?.data?.permissions || [],
       token,
     };
   } catch (error: any) {

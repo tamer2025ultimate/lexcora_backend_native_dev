@@ -1,4 +1,10 @@
-import axios, { AxiosError, AxiosInstance } from 'axios';
+import axios, {
+  AxiosError,
+  AxiosInstance,
+  AxiosRequestHeaders,
+  AxiosResponse,
+  InternalAxiosRequestConfig,
+} from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Uniform API envelope used across backend endpoints
@@ -38,7 +44,7 @@ export const bootstrapAuth = async () => {
   }
 };
 
-api.interceptors.request.use(async (config) => {
+api.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
   try {
     // Respect per-request overrides while keeping defaults in sync
     const hasAuthHeader =
@@ -51,7 +57,7 @@ api.interceptors.request.use(async (config) => {
         config.headers = {
           ...(config.headers || {}),
           Authorization: `Bearer ${token}`,
-        };
+        } as AxiosRequestHeaders;
       }
     }
   } catch {
@@ -79,7 +85,7 @@ const normalizeError = (error: AxiosError<ApiResponse>): ApiResponse<null> => {
 };
 
 api.interceptors.response.use(
-  (response) => response,
+  (response: AxiosResponse<ApiResponse>) => response,
   async (error: AxiosError<ApiResponse>) => {
     if (error.response?.status === 401) {
       try {
