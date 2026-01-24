@@ -47,11 +47,11 @@ const initialState: AuthState = {
 // Async thunk: login using API, persist token in AsyncStorage
 export const loginAsync = createAsyncThunk<
   LoginResult,
-  { username: string; password: string },
+  { email: string; password: string },
   { rejectValue: AuthError }
->('auth/loginAsync', async ({ username, password }, { rejectWithValue }) => {
+>('auth/loginAsync', async ({ email, password }, { rejectWithValue }) => {
   try {
-    const response = await loginApi(username, password);
+    const response = await loginApi(email, password);
 
     if (!response?.success) {
       // Backend fail envelope: { success: false, message, errorCode }

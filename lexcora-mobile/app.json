@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "lexcora-mobile",
+    "slug": "lexcora-mobile",
+    "version": "1.0.0",
+    "scheme": "lexcora",
+    "entryPoint": "./node_modules/expo-router/entry",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "assetBundlePatterns": ["**/*"],
+    "plugins": ["expo-router"],
+    "extra": {
+      "router": {
+        "origin": false
+      }
+    }
+  }
+}
