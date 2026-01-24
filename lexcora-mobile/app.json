@@ -4,6 +4,9 @@
     "slug": "lexcora-mobile",
     "version": "1.0.0",
     "scheme": "lexcora",
+    "android": {
+      "package": "com.lexcora.mobile"
+    },
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "assetBundlePatterns": ["**/*"],
