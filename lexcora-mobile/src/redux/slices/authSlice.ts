@@ -51,7 +51,7 @@ export const loginAsync = createAsyncThunk<
   { rejectValue: AuthError }
 >('auth/loginAsync', async ({ username, password }, { rejectWithValue }) => {
   try {
-    const response = await loginApi(username, password);
+    const response = await loginApi({ username, password });
 
     if (!response?.success) {
       // Backend fail envelope: { success: false, message, errorCode }

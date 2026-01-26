@@ -5,15 +5,10 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
   View,
+  Text as RNText,
 } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
-import {
-  Button,
-  HelperText,
-  Snackbar,
-  Text,
-  TextInput,
-} from 'react-native-paper';
+import { Button, HelperText, Snackbar, TextInput } from 'react-native-paper';
 import { useAppDispatch, useAppSelector } from '../../src/redux/hooks';
 import {
   clearError,
@@ -77,29 +72,24 @@ export default function LoginScreen() {
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
       <KeyboardAvoidingView
-        className="flex-1 bg-[#0e1529]"
+        className="flex-1 bg-gradient-to-b from-[#030712] via-[#0b1224] to-[#0e1529]"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <View className="flex-1 justify-center px-6 py-10 bg-[#0e1529]">
-          <View className="rounded-3xl bg-white/98 p-6 shadow-2xl shadow-[#0b1224]/40">
+        <View className="flex-1 justify-center px-6 py-10">
+          <View className="rounded-3xl bg-white/95 p-6 shadow-2xl shadow-[#0b1224]/40 border border-[#d7def5]/80">
             <View className="mb-6 rounded-2xl bg-[#e6eaf8] p-4 border border-[#d7def5]">
-              <Text
-                variant="headlineMedium"
-                style={{ color: '#0b1224', fontWeight: '800', letterSpacing: -0.5 }}
-              >
+              <RNText className="text-3xl font-semibold tracking-tight text-[#0b1224]">
                 Welcome back
-              </Text>
-              <Text
-                variant="bodyMedium"
-                style={{ color: '#334155', marginTop: 4 }}
-              >
+              </RNText>
+              <RNText className="mt-2 text-sm font-medium text-[#475569]">
                 Sign in with your Lexcora credentials.
-              </Text>
+              </RNText>
             </View>
 
-            <View className="gap-4">
+            <View className="space-y-4">
               <TextInput
                 label="Username"
+                placeholder="Username"
                 value={username}
                 onChangeText={setUsername}
                 autoCapitalize="none"

@@ -6,10 +6,13 @@ type LoginResponse = {
   permissions?: string[];
 };
 
-export const login = async (
-  username: string,
-  password: string
-): Promise<ApiResponse<LoginResponse>> => {
+export const login = async ({
+  username,
+  password,
+}: {
+  username: string;
+  password: string;
+}): Promise<ApiResponse<LoginResponse>> => {
   const response = await api.post<ApiResponse<LoginResponse>>('/auth/login', {
     username,
     password,

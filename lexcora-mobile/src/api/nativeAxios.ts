@@ -20,7 +20,7 @@ export type ApiResponse<T = unknown> = {
 const baseURL =
   process.env.EXPO_PUBLIC_API_BASE_URL ||
   process.env.REACT_NATIVE_API_BASE_URL ||
-  'http://10.0.2.2:8080/api';
+  'https://api.lexcora.com/api';
 
 const api: AxiosInstance = axios.create({
   baseURL,
