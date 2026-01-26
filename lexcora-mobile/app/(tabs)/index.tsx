@@ -28,35 +28,32 @@ export default function DashboardScreen() {
   };
 
   return (
-    <View style={{ flex: 1, padding: 20, justifyContent: 'center', gap: 16 }}>
-      <View
-        style={{
-          backgroundColor: '#0e1529',
-          padding: 20,
-          borderRadius: 16,
-        }}
-      >
-        <Text
-          variant='headlineMedium'
-          style={{ color: 'white', fontWeight: '700' }}
-        >
-          Welcome {displayName}
-        </Text>
-        <Text variant='bodyMedium' style={{ color: '#cbd5e1', marginTop: 8 }}>
-          This is your Lexcora mobile dashboard. Hook widgets here.
-        </Text>
-      </View>
+    <View className="flex-1 bg-[#0e1529] px-5 py-6">
+      <View className="flex-1 justify-center gap-5">
+        <View className="rounded-3xl bg-white/98 p-6 shadow-2xl shadow-[#0b1224]/40 border border-[#d7def5]">
+          <Text
+            variant="headlineMedium"
+            style={{ color: '#0b1224', fontWeight: '800', letterSpacing: -0.5 }}
+          >
+            Welcome {displayName}
+          </Text>
+          <Text variant="bodyMedium" style={{ color: '#334155', marginTop: 8 }}>
+            Your Lexcora overview will appear here. Mirror web widgets and KPIs.
+          </Text>
+        </View>
 
-      <Button
-        mode='contained'
-        onPress={handleLogout}
-        buttonColor={PRIMARY_HEX}
-        textColor='white'
-        contentStyle={{ paddingVertical: 8 }}
-        style={{ borderRadius: 12 }}
-      >
-        Logout
-      </Button>
+        <Button
+          mode="contained"
+          onPress={handleLogout}
+          buttonColor={PRIMARY_HEX}
+          textColor="white"
+          contentStyle={{ paddingVertical: 10, borderRadius: 14 }}
+          style={{ borderRadius: 14, elevation: 0 }}
+          uppercase={false}
+        >
+          Logout
+        </Button>
+      </View>
     </View>
   );
 }

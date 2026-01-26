@@ -3,7 +3,9 @@ module.exports = function (api) {
   return {
     presets: ['babel-preset-expo'],
     plugins: [
-      // تأكد من عدم وجود plugins متعارضة هنا
+      // nativewind + reanimated must stay last
+      'nativewind/babel',
+      'react-native-reanimated/plugin',
     ],
   };
 };

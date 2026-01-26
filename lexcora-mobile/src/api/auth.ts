@@ -7,12 +7,11 @@ type LoginResponse = {
 };
 
 export const login = async (
-  email: string,
+  username: string,
   password: string
 ): Promise<ApiResponse<LoginResponse>> => {
-  // Backend expects the "username" field; email is used as the username value.
   const response = await api.post<ApiResponse<LoginResponse>>('/auth/login', {
-    username: email,
+    username,
     password,
   });
   return response.data;

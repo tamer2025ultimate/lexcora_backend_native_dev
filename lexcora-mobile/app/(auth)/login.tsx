@@ -32,11 +32,11 @@ export default function LoginScreen() {
   const loading = useAppSelector(selectAuthLoading);
   const error = useAppSelector(selectAuthError);
 
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [snackbarVisible, setSnackbarVisible] = useState(false);
 
-  const emailTrimmed = useMemo(() => email.trim(), [email]);
+  const usernameTrimmed = useMemo(() => username.trim(), [username]);
 
   useEffect(() => {
     return () => {
@@ -64,7 +64,7 @@ export default function LoginScreen() {
     setSnackbarVisible(false);
     try {
       await dispatch(
-        loginAsync({ email: emailTrimmed, password })
+        loginAsync({ username: usernameTrimmed, password })
       ).unwrap();
       router.replace('/(tabs)/index');
     } catch {
@@ -72,7 +72,7 @@ export default function LoginScreen() {
     }
   };
 
-  const disableLogin = loading || !emailTrimmed || !password;
+  const disableLogin = loading || !usernameTrimmed || !password;
 
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
@@ -80,12 +80,12 @@ export default function LoginScreen() {
         className="flex-1 bg-[#0e1529]"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <View className="flex-1 justify-center px-6 py-10">
-          <View className="rounded-3xl bg-white/95 p-6 shadow-lg">
-            <View className="mb-6 rounded-2xl bg-[#e6eaf8] p-4">
+        <View className="flex-1 justify-center px-6 py-10 bg-[#0e1529]">
+          <View className="rounded-3xl bg-white/98 p-6 shadow-2xl shadow-[#0b1224]/40">
+            <View className="mb-6 rounded-2xl bg-[#e6eaf8] p-4 border border-[#d7def5]">
               <Text
                 variant="headlineMedium"
-                style={{ color: '#0b1224', fontWeight: '700' }}
+                style={{ color: '#0b1224', fontWeight: '800', letterSpacing: -0.5 }}
               >
                 Welcome back
               </Text>
@@ -93,21 +93,25 @@ export default function LoginScreen() {
                 variant="bodyMedium"
                 style={{ color: '#334155', marginTop: 4 }}
               >
-                Sign in to continue to Lexcora.
+                Sign in with your Lexcora credentials.
               </Text>
             </View>
 
             <View className="gap-4">
               <TextInput
-                label="Email"
-                value={email}
-                onChangeText={setEmail}
+                label="Username"
+                value={username}
+                onChangeText={setUsername}
                 autoCapitalize="none"
-                keyboardType="email-address"
+                keyboardType="default"
                 mode="outlined"
-                left={<TextInput.Icon icon="email-outline" />}
+                left={<TextInput.Icon icon="account-outline" />}
                 returnKeyType="next"
                 autoCorrect={false}
+                style={{ backgroundColor: '#f8fafc', borderRadius: 14 }}
+                outlineColor="#d7def5"
+                activeOutlineColor={PRIMARY_HEX}
+                contentStyle={{ borderRadius: 14 }}
               />
               <TextInput
                 label="Password"
@@ -118,9 +122,13 @@ export default function LoginScreen() {
                 left={<TextInput.Icon icon="lock-outline" />}
                 returnKeyType="done"
                 onSubmitEditing={onLogin}
+                style={{ backgroundColor: '#f8fafc', borderRadius: 14 }}
+                outlineColor="#d7def5"
+                activeOutlineColor={PRIMARY_HEX}
+                contentStyle={{ borderRadius: 14 }}
               />
               <HelperText type="info" visible>
-                Use your Lexcora credentials (email + password).
+                Username + password as used on Lexcora web.
               </HelperText>
 
               <Button
@@ -129,10 +137,12 @@ export default function LoginScreen() {
                 loading={loading}
                 disabled={disableLogin}
                 buttonColor={PRIMARY_HEX}
-                contentStyle={{ paddingVertical: 8 }}
-                style={{ borderRadius: 12 }}
+                textColor="#fff"
+                contentStyle={{ paddingVertical: 10, borderRadius: 14 }}
+                style={{ borderRadius: 14, elevation: 0 }}
+                uppercase={false}
               >
-                Login
+                {loading ? 'Signing in…' : 'Sign in'}
               </Button>
 
               <Button
@@ -140,6 +150,9 @@ export default function LoginScreen() {
                 onPress={() => router.push('/(auth)/forgot-password')}
                 disabled={loading}
                 textColor={PRIMARY_HEX}
+                contentStyle={{ paddingVertical: 8 }}
+                style={{ borderRadius: 12 }}
+                uppercase={false}
               >
                 Forgot password?
               </Button>
