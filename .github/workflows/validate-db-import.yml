@@ -1,0 +1,126 @@
+# Validate DB schema import workflow
+# Requirements: set repository secret MYSQL_ROOT_PASSWORD to a strong password
+# This workflow spins up a MySQL service, runs the project's import script to a fresh DB, and verifies tables exist.
+
+name: Validate DB schema import
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+
+jobs:
+  validate-import:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        mysql: [ '8.0', '5.7' ]
+    services:
+      mysql:
+        image: mysql:${{ matrix.mysql }}
+        env:
+          MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install mysql client (for mysqldump, mysql)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mysql-client
+
+      - name: Wait for MySQL to be ready
+        env:
+          MYSQL_PWD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+        run: |
+          for i in {1..60}; do
+            if mysql -h 127.0.0.1 -P 3306 -u root -e "SELECT 1" >/dev/null 2>&1; then
+              echo "MySQL is up"; break
+            fi
+            echo "Waiting for MySQL to be ready... ($i)"; sleep 2
+          done
+
+      - name: Ensure fresh CI database name
+        run: echo "Using test DB name: lexcora-ci"
+
+      - name: Drop any existing CI DB
+        env:
+          MYSQL_PWD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+        run: mysql -h 127.0.0.1 -P 3306 -u root -e "DROP DATABASE IF EXISTS \`lexcora-ci\`;"
+
+      - name: Dry-run the import (sanity check)
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USER: root
+          DB_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+        run: |
+          chmod +x scripts/setup-local-db.sh
+          scripts/setup-local-db.sh -n -v -d lexcora-ci -p "${DB_PASSWORD}"
+
+      - name: Run actual import
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USER: root
+          DB_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+        run: |
+          scripts/setup-local-db.sh -v -d lexcora-ci -p "${DB_PASSWORD}"
+
+      - name: Verify tables were imported
+        env:
+          MYSQL_PWD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+        run: |
+          count=$(mysql -N -s -h 127.0.0.1 -P 3306 -u root -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='lexcora-ci';")
+          echo "Tables in lexcora-ci: $count"
+          if [ "$count" -eq 0 ]; then
+            echo "❌ No tables imported into lexcora-ci" >&2
+            exit 1
+          fi
+
+      - name: Run integration tests (backend)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      - name: Install backend dependencies
+        run: |
+          cd lexcora-backend
+          npm ci
+      - name: Run integration tests
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USER: root
+          DB_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+          DB_NAME: lexcora-ci
+        run: |
+          cd lexcora-backend
+          npm test
+
+      - name: Success message
+        run: echo "✅ Schema import validated: lexcora-ci contains tables."
+
+      - name: Dump DB on failure
+        if: failure()
+        env:
+          MYSQL_PWD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+        run: |
+          mkdir -p db-dumps
+          DUMP_FILE="db-dumps/lexcora-ci-$(date +%s).sql"
+          echo "Dumping DB to $DUMP_FILE (best-effort)..."
+          mysqldump -h 127.0.0.1 -P 3306 -u root lexcora-ci > "$DUMP_FILE" || true
+
+      - name: Upload DB dump artifact
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-dumps
+          path: db-dumps/*.sql
