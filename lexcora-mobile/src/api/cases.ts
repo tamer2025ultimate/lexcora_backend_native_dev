@@ -24,6 +24,15 @@ export type PaginationMeta = {
   totalPages: number;
 };
 
+export type CaseDocument = {
+  id: number;
+  case_id: number;
+  document_name: string;
+  file_url: string;
+  document_type?: string;
+  created_at: string;
+};
+
 export const fetchCases = async (params: {
   page?: number;
   limit?: number;
@@ -49,5 +58,14 @@ export const fetchCaseSessions = async (
   id: string | number
 ): Promise<ApiResponse<any[]>> => {
   const response = await api.get<ApiResponse<any[]>>(`/cases/${id}/sessions`);
+  return response.data;
+};
+
+export const fetchCaseDocuments = async (
+  caseId: string | number
+): Promise<ApiResponse<CaseDocument[]>> => {
+  const response = await api.get<ApiResponse<CaseDocument[]>>(
+    `/case-documents/case/${caseId}`
+  );
   return response.data;
 };
