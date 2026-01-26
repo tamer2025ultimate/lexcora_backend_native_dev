@@ -28,5 +28,14 @@
             "database": "lexcora",
             "username": "admin"
         }
-    ]
+    ],
+    "chat.tools.terminal.autoApprove": {
+        "Get-NetTCPConnection": true,
+        "/^cd \"c:\\\\Users\\\\ceo\\\\OneDrive\\\\Desktop\\\\شغل عثمان\\\\lexcora v3\\\\lexcora-backend\"; node index\\.js$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "Start-Process": true,
+        "netstat": true
+    }
 }
