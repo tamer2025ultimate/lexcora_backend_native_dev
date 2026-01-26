@@ -58,8 +58,17 @@ export default function TabsLayout() {
         }} 
       />
       <Tabs.Screen 
-        name="tasks" 
+        name="requests" 
         options={{ 
+          title: 'Requests',
+          tabBarIcon: ({ color, size }) => (
+            <MaterialCommunityIcons name="message-text-outline" size={size} color={color} />
+          ),
+        }} 
+      />
+      <Tabs.Screen 
+        name="tasks" 
+        options={{  
           title: 'Tasks',
           tabBarIcon: ({ color, size }) => (
             <MaterialCommunityIcons name="checkbox-marked-circle-outline" size={size} color={color} />
