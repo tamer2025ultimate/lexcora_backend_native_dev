@@ -22,3 +22,10 @@ export const updateClientRequestStatus = async (
   const response = await api.put<ApiResponse<any>>(`/client-requests/${id}`, { status });
   return response.data;
 };
+
+export const createClientRequest = async (
+  data: Partial<ClientRequest>
+): Promise<ApiResponse<ClientRequest>> => {
+  const response = await api.post<ApiResponse<ClientRequest>>('/client-requests', data);
+  return response.data;
+};

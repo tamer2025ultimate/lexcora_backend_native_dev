@@ -1,13 +1,16 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, FlatList, StyleSheet, RefreshControl, Alert } from 'react-native';
-import { Card, Text, ActivityIndicator, Chip, Button } from 'react-native-paper';
+import { View, FlatList, StyleSheet, RefreshControl, Alert, Modal } from 'react-native';
+import { Card, Text, ActivityIndicator, Chip, Button, FAB, TextInput, Portal, Provider } from 'react-native-paper';
 import { useFocusEffect } from '@react-navigation/native';
-import { fetchClientRequests, updateClientRequestStatus, ClientRequest } from '../../src/api/clientRequests';
+import { fetchClientRequests, updateClientRequestStatus, createClientRequest, ClientRequest } from '../../src/api/clientRequests';
 
 export default function RequestsScreen() {
   const [requests, setRequests] = useState<ClientRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [newRequestType, setNewRequestType] = useState('');
+  const [newRequestDetails, setNewRequestDetails] = useState('');
 
   const loadRequests = async () => {
     try {
@@ -29,6 +32,28 @@ export default function RequestsScreen() {
       loadRequests();
     }, [])
   );
+
+  const handleCreateRequest = async () => {
+    if (!newRequestType || !newRequestDetails) {
+        Alert.alert('Error', 'Please fill all fields');
+        return;
+    }
+    try {
+        await createClientRequest({
+            request_type: newRequestType,
+            details: newRequestDetails,
+            client_id: 1, // Mock current user
+            client_name: 'Admin User'
+        });
+        setModalVisible(false);
+        setNewRequestType('');
+        setNewRequestDetails('');
+        Alert.alert('Success', 'Request created');
+        loadRequests();
+    } catch (error) {
+        Alert.alert('Error', 'Failed to create request');
+    }
+  };
 
   const handleStatusUpdate = async (id: number, newStatus: string) => {
     try {
@@ -77,6 +102,7 @@ export default function RequestsScreen() {
   );
 
   return (
+    <Provider>
     <View style={styles.container}>
       <View style={styles.header}>
         <Text variant="headlineMedium" style={styles.title}>Client Requests</Text>
@@ -102,7 +128,45 @@ export default function RequestsScreen() {
           }
         />
       )}
+
+      <FAB
+        icon="plus"
+        style={styles.fab}
+        onPress={() => setModalVisible(true)}
+        label="New Request"
+      />
+
+      <Portal>
+        <Modal visible={modalVisible} onDismiss={() => setModalVisible(false)} animationType="slide" transparent>
+            <View style={styles.modalContainer}>
+                <Card style={styles.modalCard}>
+                    <Card.Title title="New Request" />
+                    <Card.Content>
+                        <TextInput 
+                            label="Subject" 
+                            value={newRequestType} 
+                            onChangeText={setNewRequestType} 
+                            style={styles.input} 
+                        />
+                        <TextInput 
+                            label="Details" 
+                            value={newRequestDetails} 
+                            onChangeText={setNewRequestDetails} 
+                            multiline 
+                            numberOfLines={3} 
+                            style={styles.input} 
+                        />
+                    </Card.Content>
+                    <Card.Actions>
+                        <Button onPress={() => setModalVisible(false)}>Cancel</Button>
+                        <Button mode="contained" onPress={handleCreateRequest}>Submit</Button>
+                    </Card.Actions>
+                </Card>
+            </View>
+        </Modal>
+      </Portal>
     </View>
+    </Provider>
   );
 }
 
@@ -123,6 +187,7 @@ const styles = StyleSheet.create({
   },
   list: {
     padding: 16,
+    paddingBottom: 80,
   },
   card: {
     marginBottom: 12,
@@ -141,4 +206,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 20,
   },
+  fab: {
+    position: 'absolute',
+    margin: 16,
+    right: 0,
+    bottom: 0,
+    backgroundColor: '#3E63DD',
+  },
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 20,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  },
+  modalCard: {
+    backgroundColor: 'white',
+    padding: 10,
+  },
+  input: {
+    marginBottom: 10,
+    backgroundColor: '#fff',
+  }
 });
