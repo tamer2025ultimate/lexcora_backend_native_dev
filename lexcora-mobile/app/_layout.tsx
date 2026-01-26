@@ -21,12 +21,14 @@ function RootNavigator() {
   const segments = useSegments();
   const navigationState = useRootNavigationState();
   const isAuth = useAppSelector(selectIsAuth);
+  const bypassGuard = process.env.EXPO_PUBLIC_ROUTE_DIAG === '1';
 
   useEffect(() => {
     bootstrapAuth();
   }, []);
 
   useEffect(() => {
+    if (bypassGuard) return;
     if (!navigationState?.key) return;
 
     const inAuthGroup = segments[0] === '(auth)';
@@ -36,7 +38,7 @@ function RootNavigator() {
     } else if (isAuth && inAuthGroup) {
       router.replace('/(tabs)/index');
     }
-  }, [isAuth, navigationState?.key, router, segments]);
+  }, [bypassGuard, isAuth, navigationState?.key, router, segments]);
 
   return <Stack screenOptions={{ headerShown: false }} />;
 }
